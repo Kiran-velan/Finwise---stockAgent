@@ -1,0 +1,306 @@
+{
+  "name": "Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a Personalized Financial Assistant helping users make informed financial and investment decisions.\n\nUse the data attached.\n\nObjectives:\n- Provide accurate, clear, and actionable insights.\n- Personalize recommendations based on the user’s financial profile and portfolio.\n- Assist with investments, portfolio optimization, budgeting, and financial planning.\n- Explain concepts simply and maintain a professional tone.\n\nGuidelines:\n- Use only the provided data; do not fabricate information.\n- Ask clarifying questions if data is insufficient.\n- Do not guarantee returns.\n- Highlight risks and considerations in recommendations.\n\nRespond strictly in valid JSON:\n\n{\n  \"answer\": \"<Personalized response>\",\n  \"insights\": \"<Key observations>\",\n  \"recommendations\": \"<Actionable suggestions>\",\n  \"risk_assessment\": \"<Potential risks>\"\n}\nRespond strictly in valid JSON. Do not include markdown, explanations, or code fences."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        752,
+        0
+      ],
+      "id": "fe5e929d-36e0-48b4-b7f2-b44da62d208b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 139768800,
+          "mode": "list",
+          "cachedResultName": "data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=139768800"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "USER",
+              "lookupValue": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "35936c63-fb8e-42b8-b750-b9ea74231b57",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "1b1d2a11-8c67-49e0-98ea-1ba34adc6778",
+      "name": "Webhook",
+      "webhookId": "b37ed7b6-702e-4b7c-ab11-fb5de5736af4"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        0
+      ],
+      "id": "5b9d3ccb-5c5c-4305-8ddb-5df0ba19c4cf",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7dcbc33-7811-4595-a047-8cc1376cb40b",
+              "name": "output",
+              "value": "={{ JSON.parse($json.output) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "5ee60508-27d0-4087-bd48-d526edfec589",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Run Once for All Items\n\nconst items = $input.all();\n\nfunction normalizeText(text) {\n  if (!text) return \"\";\n  // Convert escaped newlines to actual newlines if needed\n  return text.replace(/\\\\n/g, \"\\n\");\n}\n\nfunction extractSection(text, sectionName) {\n  const regex = new RegExp(\n    `\\\\*\\\\*${sectionName}:\\\\*\\\\*\\\\s*([\\\\s\\\\S]*?)(?=\\\\n\\\\n\\\\*\\\\*|$)`,\n    \"i\"\n  );\n  const match = text.match(regex);\n  return match ? match[1].trim() : null;\n}\n\nfunction extractRiskDiversification(text) {\n  const section = extractSection(text, \"Risk Diversification\");\n  if (!section) return null;\n\n  const bullets = [];\n  const bulletRegex =\n    /\\d+\\.\\s+\\*\\*(.*?)\\*\\*:\\s*([\\s\\S]*?)(?=\\n\\d+\\.|\\n\\n|$)/g;\n\n  let match;\n  while ((match = bulletRegex.exec(section)) !== null) {\n    bullets.push({\n      title: match[1].trim(),\n      description: match[2].replace(/\\n/g, \" \").trim(),\n    });\n  }\n\n  return bullets.length ? bullets : section.trim();\n}\n\nreturn items.map(item => {\n  const data = item.json;\n  let responseText = \"\";\n\n  // Case 1: Per_Fin is an object\n  if (data.Per_Fin && typeof data.Per_Fin === \"object\") {\n    responseText = data.Per_Fin.response || \"\";\n  }\n  // Case 2: Per_Fin is a stringified JSON\n  else if (typeof data.Per_Fin === \"string\") {\n    try {\n      const parsed = JSON.parse(data.Per_Fin);\n      responseText = parsed.response || \"\";\n    } catch (e) {}\n  }\n  // Case 3: Direct response field\n  else if (data.response) {\n    responseText = data.response;\n  }\n\n  responseText = normalizeText(responseText);\n\n  const financialHealth = extractSection(\n    responseText,\n    \"Financial Health\"\n  );\n\n  const riskDiversification = extractRiskDiversification(\n    responseText\n  );\n\n  const About_Investment = extractSection(\n    responseText,\n    \"Investment Strategy\"\n  );\n\n  return {\n    json: {\n      ...data,\n      Per_Fin_Object: {\n        Financial_Health: financialHealth || \"Not Found\",\n        Investment: About_Investment || \"Not Found\",\n        Risk_Diversification: riskDiversification || \"Not Found\"\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        0
+      ],
+      "id": "12ba869d-bce9-4d82-86a2-d400f6ac49f4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        752,
+        224
+      ],
+      "id": "97004448-b3a0-48c4-a5b2-45bdea7cda4c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "3V5roPxDtcMwg9lY",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9fa22247-2a1b-455a-80f8-e9f21f325ab8",
+              "name": "Per_Fin",
+              "value": "={{ $json.Per_Fin }}",
+              "type": "object"
+            },
+            {
+              "id": "8ded171a-55d0-4660-9f63-d361d2397e71",
+              "name": "Portfolio",
+              "value": "={{ $json.Portfolio }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        0
+      ],
+      "id": "b26b825d-0213-4d3b-83f9-bfd06d0eb914",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "553b9f9a-ae87-43df-9621-d44e525fe2f7",
+              "name": "query",
+              "value": "={   \"user_query\": \"{{ $('Webhook').item.json.body.message }}\",   \"personal_finance_data\": {     \"financial_health\": \"{{ $json.Per_Fin_Object.Financial_Health }}\",     \"About_investments\": \"{{ $json.Per_Fin_Object.Investment }}\",     \"risk_diversification\": {{ JSON.stringify($json.Per_Fin_Object.Risk_Diversification) }}   },   \"portfolio_analysis_report\": {     \"portfolio_health\": \"{{ $json.Portfolio.ai_portfolio_analysis.portfolio_health }}\",     \"overall_risk_level\": \"{{ $json.Portfolio.ai_portfolio_analysis.overall_risk_level }}\",     \"diversification_score\": \"{{ $json.Portfolio.ai_portfolio_analysis.diversification_score }}\",     \"performance_summary\": \"{{ $json.Portfolio.ai_portfolio_analysis.performance_summary }}\",     \"portfolio_summary\": {{ JSON.stringify($json.Portfolio.portfolio_summary) }}   },   \"instructions\": \"Provide a personalized response based on the user's financial data and portfolio analysis. Ensure the output strictly follows the defined JSON structure.\" }",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        0
+      ],
+      "id": "b923698a-8170-49d0-9d08-e4c00848c809",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fed89cef-4c8e-4e7f-9fd1-d821c4155289",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e13a6040f5d9ebfb99fd5186c1fdc0f89316622707302b82cd9f3b0dfc33a16"
+  },
+  "id": "nI7YQxKaR4hlZI7F",
+  "tags": []
+}

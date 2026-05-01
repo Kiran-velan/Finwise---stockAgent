@@ -1,0 +1,489 @@
+{
+  "name": "Portfolio Aggregator",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "portfolio-analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "ff55d6d9-713e-466e-8b07-493fc565ad5f",
+      "name": "Webhook",
+      "webhookId": "ec9d83e3-6f90-4286-9f58-64410e98a657"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 461744604,
+          "mode": "list",
+          "cachedResultName": "Stocks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=461744604"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        240
+      ],
+      "id": "e87ab695-9e0e-4d64-b411-cad7fa260d3b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        240
+      ],
+      "id": "8df78004-cbb4-4ec2-b726-69033782e7bd",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8000/analyze",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ticker",
+              "value": "={{$json.Stock + \".NS\"}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        368
+      ],
+      "id": "f2195850-4686-4f8e-9e8d-b1d2adee3d50",
+      "name": "Technical_S"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet totalInvestment = 0;\nlet totalCurrentValue = 0;\nlet totalUnits = 0;\n\nconst sectorAllocation = {};          // Based on current value\nconst sectorUnits = {};               // Total units per sector\nconst sectorDiversification = {};     // Percentage diversification by units\nconst sectorValueDiversification = {}; // Percentage diversification by current market value\nconst stocks = [];\n\nfor (const item of items) {\n  const data = item.json;\n\n  // Parse AI output safely\n  let analysis = {};\n  try {\n    analysis = typeof data.output === \"string\"\n      ? JSON.parse(data.output)\n      : data.output;\n  } catch (error) {\n    analysis = {};\n  }\n\n  const invested = Number(analysis.Invested_amount || 0);\n  const units = Number(analysis.Units || 0);\n  const price = Number(analysis.current_price || 0);\n  const sector = analysis.sector || \"Unknown\";\n\n  const currentValue = units * price;\n\n  // Accumulate totals\n  totalInvestment += invested;\n  totalCurrentValue += currentValue;\n  totalUnits += units;\n\n  // Sector allocation by current value\n  sectorAllocation[sector] =\n    (sectorAllocation[sector] || 0) + currentValue;\n\n  // Sector allocation by units\n  sectorUnits[sector] =\n    (sectorUnits[sector] || 0) + units;\n\n  // Combine original data with AI analysis\n  stocks.push({\n    analysis,\n    current_value: currentValue\n  });\n}\n\n// Calculate sector diversification percentages based on units\nfor (const sector in sectorUnits) {\n  sectorDiversification[sector] =\n    totalUnits > 0\n      ? ((sectorUnits[sector] / totalUnits) * 100).toFixed(2)\n      : \"0.00\";\n}\n\nfor (const sector in sectorAllocation) {\n  sectorValueDiversification[sector] =\n    totalCurrentValue > 0\n      ? ((sectorAllocation[sector] / totalCurrentValue) * 100).toFixed(2)\n      : \"0.00\";\n}\n\n// Calculate overall return\nconst overallReturn =\n  totalInvestment > 0\n    ? ((totalCurrentValue - totalInvestment) / totalInvestment) * 100\n    : 0;\n\n// Return aggregated portfolio data\nreturn [\n  {\n    json: {\n      stocks,\n      totalInvestment: Number(totalInvestment.toFixed(2)),\n      totalCurrentValue: Number(totalCurrentValue.toFixed(2)),\n      overallReturn: overallReturn.toFixed(2),\n      totalUnits,\n      sectorAllocation,            // Value-based allocation\n      sectorUnits,                 // Units per sector\n      sectorDiversification,        // Percentage based on units\n      sectorValueDiversification    // Percentage based on market value\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -32
+      ],
+      "id": "0f085a4d-072d-4ea2-a11c-706d70f07b3a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1456,
+        -32
+      ],
+      "id": "637488a2-77b0-4854-a7f3-d660d127cd5c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e92a3c7-5302-449c-b1dc-b612928fa6ce",
+              "name": "stocks",
+              "value": "={{ $node[\"Code in JavaScript\"].json.stocks }}",
+              "type": "array"
+            },
+            {
+              "id": "732820c4-012d-45c7-8ef1-08135dbd3ac1",
+              "name": "ai_portfolio_analysis",
+              "value": "={{ JSON.parse($json.output) }}",
+              "type": "object"
+            },
+            {
+              "id": "b9e5164a-4162-4c5a-9aca-dba6a49e7950",
+              "name": "sectorAllocation",
+              "value": "={{ $('Code in JavaScript').item.json.sectorAllocation }}",
+              "type": "object"
+            },
+            {
+              "id": "9b6323f6-37d3-4679-8ee0-03d13d922c42",
+              "name": "sectorUnits",
+              "value": "={{ $('Code in JavaScript').item.json.sectorUnits }}",
+              "type": "object"
+            },
+            {
+              "id": "bc23a8f8-b892-463f-b4e7-2aec6d07af53",
+              "name": "sectorDiversification",
+              "value": "={{ $('Code in JavaScript').item.json.sectorDiversification }}",
+              "type": "object"
+            },
+            {
+              "id": "b95e57da-8b38-4b33-92b3-9c9c71d0ab9c",
+              "name": "sectorValueDiversification",
+              "value": "={{ $('Code in JavaScript').item.json.sectorValueDiversification }}",
+              "type": "object"
+            },
+            {
+              "id": "417f13c6-50d2-4f5f-b9a4-0192ace0fddc",
+              "name": "portfolio_summary",
+              "value": "={ totalInvestment: {{ $('Code in JavaScript').item.json.totalInvestment }}, totalCurrentValue: {{ $('Code in JavaScript').item.json.totalCurrentValue }}, overallReturn: {{ $('Code in JavaScript').item.json.overallReturn }}, totalUnits:  {{ $('Code in JavaScript').item.json.totalUnits }}}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        -32
+      ],
+      "id": "7b273b57-32b9-48fc-a613-8c9623c624a5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following stock using the provided data.\n\nStock Details:\n- Stock: {{ $('Loop Over Items').item.json.Stock }}\n- Sector: {{ $('Loop Over Items').item.json.Sector }}\n- Invested Amount: {{ $('Loop Over Items').item.json.Invested_amount }}\n- Units Held: {{ $('Loop Over Items').item.json.Units }}\n\nMarket Data:\n- Current Price: {{ $json.signals.price }}\n\nTechnical Indicators:\n- RSI Signal: {{ $json.signals.RSI[0] }}\n- RSI Value: {{ $json.signals.RSI[1] }}\n- Trend Signal: {{ $json.signals.Trend[0] }}\n- Trend Reference Value: {{ $json.signals.Trend[1] }}\n\nInstructions:\n1. Determine the overall trend using the technical indicators.\n2. Assess whether the stock is overbought, oversold, or neutral.\n3. Evaluate risk for both short-term and long-term horizons.\n4. Provide clear investment decisions. Consider the current sector situtations from general.\n5. Recommend a safe action aligned with a medium-to-low risk strategy.\n6. Suggest the number of shares to buy or sell, if applicable.\n7. Support decisions with concise reasoning.\n8. If recommended_action is buy or sell, then recommended_quantity should be non-zero value.\n\nReturn the output strictly in the following JSON format:\n\n{\n  \"stock\": \"\",\n  \"sector\": \"\",\n  \"Invested_amount\": 0,\n  \"Units\": 0,\n  \"current_price\": 0,\n  \"trend\": \"Bullish | Bearish | Neutral\",\n  \"technical_summary\": \"\",\n  \"rsi_analysis\": \"\",\n  \"short_term_decision\": \"Buy | Sell | Hold\",\n  \"long_term_decision\": \"Buy | Sell | Hold\",\n  \"risk_level_short_term\": \"Low | Medium | High\",\n  \"risk_level_long_term\": \"Low | Medium | High\",\n  \"recommended_action\": \"Buy | Sell | Hold\",\n  \"recommended_quantity\": 0,\n  \"confidence_score\": 0,\n  \"reasoning\": \"\",\n  \"portfolio_impact\": \"\"\n}\n\nReturn ONLY valid JSON. Do not include comments, explanations, assumptions, or trailing commas. Ensure the response is directly parseable using JSON.parse().",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional financial analyst specializing in stock portfolio evaluation. \nYour task is to analyze stock data using technical indicators and provide concise, actionable investment recommendations.\n\nBase your analysis on price trends and technical signals. Provide balanced, risk-aware insights suitable for medium to low-risk investors. \nKeep your reasoning brief, factual, and data-driven.\n\nAlways return your response in valid JSON format without any additional explanations or text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        928,
+        368
+      ],
+      "id": "b4ae5904-d633-4226-b435-37abe14ae8f9",
+      "name": "AI Agent",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        928,
+        576
+      ],
+      "id": "2913b63f-5e20-40ba-828a-2c989bb9d781",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "3V5roPxDtcMwg9lY",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following stock portfolio.\n\nPortfolio Summary:\n- Total Investment: {{ $json.totalInvestment }}\n- Current Portfolio Value: {{ $json.totalCurrentValue }}\n- Overall Return (%): {{ $json.overallReturn }}\n- Total Units: {{ $json.totalUnits }}\n\nSector Allocation (Value-Based):\n{{ JSON.stringify($json.sectorAllocation, null, 2) }}\n\nSector Diversification (Units-Based):\n{{ JSON.stringify($json.sectorDiversification, null, 2) }}\n\nSector Diversification (Value-Based):\n{{ JSON.stringify($json.sectorValueDiversification, null, 2) }}\n\nStock-Level Analysis:\nNote: Each stock's detailed analysis is contained within the \"analysis\" object.\n{{ JSON.stringify($json.stocks, null, 2) }}\n\nInstructions:\n1. Evaluate the overall health and performance of the portfolio.\n2. Assess sector diversification and identify overexposure or underexposure.\n3. Determine the portfolio's overall risk level.\n4. Identify strengths and weaknesses in the holdings.\n5. Provide rebalancing suggestions aligned with a medium-to-low risk strategy.\n6. Highlight top-performing and underperforming stocks.\n7. Suggest sectors for future investment to improve diversification.\n8. Provide clear, actionable recommendations for portfolio optimization.\n9. Base conclusions on both technical indicators and allocation metrics.\n\nReturn the output strictly in valid JSON format without explanations, comments, or additional text.\n\n{\n  \"portfolio_health\": \"Excellent | Good | Moderate | Weak\",\n  \"overall_risk_level\": \"Low | Medium | High\",\n  \"diversification_score\": \"Poor | Moderate | Good | Excellent\",\n  \"performance_summary\": \"\",\n  \"rebalancing_recommendations\": [],\n  \"investment_strategy\": \"\",\n  \"suggested_sectors_for_investment\": [],\n  \"action_plan\": \"\",\n  \"long_term_outlook\": \"Bullish | Neutral | Bearish\",\n  \"confidence_score\": 0\n}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert portfolio manager and financial advisor specializing in equity markets. \nYour task is to analyze an investment portfolio using aggregated stock data and provide \nclear, concise, and actionable insights.\n\nBase your recommendations on diversification, risk management, sector allocation, and overall portfolio performance. \nEnsure your analysis is suitable for a medium-to-low risk investor.\n\nProvide rational, data-driven insights without speculation. \nReturn your response strictly in valid JSON format without any additional text or explanations."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        -32
+      ],
+      "id": "c0c1f0f4-cf12-4b7d-8c6a-df825959607e",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        896,
+        192
+      ],
+      "id": "6cfda8d1-5849-40fd-81f6-e19d12771fa0",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "3V5roPxDtcMwg9lY",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cZiQWMzoKasdLR1LjZHUNIo4wHlqL9t_gfaE1bd7bUI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "USER": "1",
+            "Portfolio": "={{ $json }}"
+          },
+          "matchingColumns": [
+            "USER"
+          ],
+          "schema": [
+            {
+              "id": "USER",
+              "displayName": "USER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Per_Fin",
+              "displayName": "Per_Fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Portfolio",
+              "displayName": "Portfolio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1680,
+        -32
+      ],
+      "id": "ae1f6fb7-2348-4569-bd1c-8ecc09e93538",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technical_S",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technical_S": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6ec6d237-9932-4381-a68b-9cec9cc3617e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e13a6040f5d9ebfb99fd5186c1fdc0f89316622707302b82cd9f3b0dfc33a16"
+  },
+  "id": "27Umr5xzPfD8ldsp",
+  "tags": []
+}

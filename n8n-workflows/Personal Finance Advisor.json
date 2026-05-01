@@ -1,0 +1,581 @@
+{
+  "name": "Personal Finance Advisor",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 208322003,
+          "mode": "list",
+          "cachedResultName": "Expenses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=208322003"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        -384
+      ],
+      "id": "c0b02943-27eb-49ca-b982-7a0818588d6f",
+      "name": "Expenses",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 270785247,
+          "mode": "list",
+          "cachedResultName": "Investments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=270785247"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -384
+      ],
+      "id": "4ff22dea-2690-4e4d-865c-e082127c8b45",
+      "name": "Investments",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 971430486,
+          "mode": "list",
+          "cachedResultName": "Goals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=971430486"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        -384
+      ],
+      "id": "08c3a4b0-0902-463c-ab05-394c491d1306",
+      "name": "Goals",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1168231967,
+          "mode": "list",
+          "cachedResultName": "Knowledge_base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=1168231967"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -384
+      ],
+      "id": "4e251f1b-9a12-411b-92e3-e4447ac117fc",
+      "name": "Knowledge",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function clean(nodeName) {\n  return $items(nodeName).map(item => {\n    const row = { ...item.json };\n    delete row.row_number;   // remove row number\n    return row;\n  });\n}\n\nconst income = clean(\"Income\");\nconst expenses = clean(\"Expenses\");\nconst investments = clean(\"Investments\");\nconst goals = clean(\"Goals\");\nconst knowledge = clean(\"Knowledge\")\n\nreturn [\n  {\n    json: {\n      income,\n      expenses,\n      investments,\n      goals,\n      knowledge\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -384
+      ],
+      "id": "c1f667a0-b6c3-4b59-acc9-fa5e84840b63",
+      "name": "JSON combine code",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const income = items[0].json.income;\nconst expenses = items[0].json.expenses;\nconst investments = items[0].json.investments;\n\nlet totalIncome = income.reduce((sum, i) => sum + Number(i.Monthly_Income), 0);\nlet totalExpenses = expenses.reduce((sum, e) => sum + Number(e.Monthly_Expense), 0);\n\nlet savings = totalIncome - totalExpenses;\n\nlet savingsRate = (savings / totalIncome) * 100;\n\nlet totalInvestments = investments.reduce((sum, i) => sum + Number(i.Amount), 0);\n\nreturn [{\n  json: {\n    ...items[0].json,\n    summary:{\n      totalIncome,\n      totalExpenses,\n      savings,\n      savingsRate,\n      totalInvestments\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -384
+      ],
+      "id": "96707a0b-b9e0-46d6-b1df-ec21d1961050",
+      "name": "Summary code",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "personal-finance",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -304,
+        -384
+      ],
+      "id": "d317f7a5-55b7-4516-97fc-aea1d60eab1a",
+      "name": "Webhook",
+      "webhookId": "adc65b1c-1d7e-4b53-8bfd-91ad26f6eb9b"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2288,
+        -384
+      ],
+      "id": "d498f7e0-6bd6-4620-9a77-984765e72182",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Income",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -80,
+        -384
+      ],
+      "id": "4436e392-7461-44d6-a6a7-df86985405c9",
+      "name": "Income",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d40a5a9-d31b-4695-91b1-4d6325946a89",
+              "name": "prompt_text",
+              "value": "=You are a professional personal financial advisor.\n\nAnalyze the user's financial profile and provide structured advice.\n\nUser Financial Profile:\n\nIncome:\n{{ JSON.stringify($json.income) }}\n\nExpenses:\n{{ JSON.stringify($json.expenses) }}\n\nInvestments:\n{{ JSON.stringify($json.investments) }}\n\nGoals:\n{{ JSON.stringify($json.goals) }}\n\nFinancial Summary:\n{{ JSON.stringify($json.summary) }}\n\nUse the following financial knowledge while answering:\n{{ JSON.stringify($json.knowledge) }}\n\nTasks:\n1. Analyze financial health\n2. Evaluate savings rate\n3. Identify unnecessary expenses\n4. Suggest improvements in investment allocation\n5. Suggest diversification strategies\n6. Identify tax saving opportunities\n7. Provide steps to achieve financial goals\n\nRespond in the following sections:\n\nFinancial Health\nExpense Optimization\nInvestment Strategy\nRisk Diversification\nTax Optimization\nGoal Achievement Plan",
+              "type": "string"
+            },
+            {
+              "id": "25dc6fab-76a5-4e78-a3d4-71aefb26dd05",
+              "name": "sessionId",
+              "value": "={{JSON.stringify(new Date().getTime()) + \"abc\"}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1488,
+        -384
+      ],
+      "id": "2ff1a73a-3dba-4feb-8199-9539dd537930",
+      "name": "Prompt_Node"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt_text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1712,
+        -384
+      ],
+      "id": "fa0e51e9-a8d1-4728-b4ac-f8f3e3cef058",
+      "name": "Basic LLM Chain",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        -160
+      ],
+      "id": "fe18aa1a-b9fc-411d-9db5-fcd0fb10cb9a",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "3V5roPxDtcMwg9lY",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e318369-f91a-42a7-a163-7fb496bc046a",
+              "name": "response",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2064,
+        -384
+      ],
+      "id": "4605246d-bb7a-43f9-bd70-d6ad68bb1200",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ",
+          "mode": "list",
+          "cachedResultName": "AI_Finance_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 139768800,
+          "mode": "list",
+          "cachedResultName": "data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IOgse-LNZcpvs7HkZlSJYpgWx3Jt3qpMLyn59ehvofQ/edit#gid=139768800"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "USER": "1",
+            "Per_Fin": "={{ $json }}"
+          },
+          "matchingColumns": [
+            "USER"
+          ],
+          "schema": [
+            {
+              "id": "USER",
+              "displayName": "USER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Per_Fin",
+              "displayName": "Per_Fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Portfolio",
+              "displayName": "Portfolio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2528,
+        -384
+      ],
+      "id": "e2c055b3-2bb9-4e1f-9fdb-cc78de4eea19",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7kBodyt0lNQdhzz",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Expenses": {
+      "main": [
+        [
+          {
+            "node": "Investments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Investments": {
+      "main": [
+        [
+          {
+            "node": "Goals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goals": {
+      "main": [
+        [
+          {
+            "node": "Knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge": {
+      "main": [
+        [
+          {
+            "node": "JSON combine code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON combine code": {
+      "main": [
+        [
+          {
+            "node": "Summary code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary code": {
+      "main": [
+        [
+          {
+            "node": "Prompt_Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Income",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Income": {
+      "main": [
+        [
+          {
+            "node": "Expenses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt_Node": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "03c5b67b-9592-4b09-9634-82cef58b5a4e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e13a6040f5d9ebfb99fd5186c1fdc0f89316622707302b82cd9f3b0dfc33a16"
+  },
+  "id": "IMugIfdIzqjFawLY",
+  "tags": []
+}

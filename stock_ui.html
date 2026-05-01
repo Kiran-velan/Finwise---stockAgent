@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FinWise | Stock Intelligence & AI Analysis</title>
+  <!-- Syne + DM Sans for consistency with home page -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #06080f;
+      font-family: 'DM Sans', sans-serif;
+      color: #e8edf5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise & orb layers (FinWise signature) */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.2;
+    }
+    .orb-1 { width: 600px; height: 600px; background: #1a3a6e; top: -200px; left: -150px; }
+    .orb-2 { width: 480px; height: 480px; background: #0d4a3e; top: 40%; right: -120px; }
+    .orb-3 { width: 400px; height: 400px; background: #2d1a5a; bottom: -80px; left: 20%; }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 1.8rem;
+    }
+
+    /* Navigation (consistent with home) */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(20px);
+      background: rgba(6,8,15,0.8);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      z-index: 110;
+    }
+    .nav-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 1.8rem;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: -0.5px;
+      background: linear-gradient(120deg, #c9a84c, #3ecfb2);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #9aaec5;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 6px 14px;
+      border-radius: 40px;
+      transition: 0.2s;
+    }
+    .back-link:hover {
+      border-color: #c9a84c;
+      color: #c9a84c;
+      background: rgba(201,168,76,0.08);
+    }
+
+    /* Main card container (glassmorphism meets dark elegance) */
+    .stock-dashboard {
+      max-width: 1100px;
+      margin: 2.2rem auto 3rem;
+    }
+
+    .hero-panel {
+      background: rgba(12,17,30,0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 2rem;
+      padding: 2rem 2rem 1.8rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+    }
+    .hero-panel h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(130deg, #c9a84c, #5b8cfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: #8b9bb5;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    /* Form styling - refined dark inputs */
+    .form-card {
+      background: #0c111e;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 1.8rem;
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      margin-bottom: 1.4rem;
+    }
+    .input-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      color: #9aaec5;
+      margin-bottom: 0.4rem;
+    }
+    .input-group input, .input-group select {
+      width: 100%;
+      background: #111827;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 0.8rem 1rem;
+      border-radius: 1rem;
+      color: #e8edf5;
+      font-family: 'DM Sans', monospace;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: #c9a84c;
+      box-shadow: 0 0 0 2px rgba(201,168,76,0.2);
+    }
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.3rem;
+    }
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111827;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-weight: 500;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .radio-group input {
+      width: 16px;
+      height: 16px;
+      accent-color: #c9a84c;
+    }
+    .submit-btn {
+      background: linear-gradient(135deg, #c9a84c, #e0b85a);
+      border: none;
+      padding: 0.9rem 1.5rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      color: #0c0a02;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 18px rgba(201,168,76,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(201,168,76,0.35);
+    }
+
+    /* AI Report Container - professional stock intelligence card */
+    .ai-report {
+      background: #0c111e;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 1.8rem;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .report-header {
+      padding: 1rem 1.8rem;
+      background: rgba(22,30,48,0.6);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .report-header span {
+      color: #c9a84c;
+      letter-spacing: 1px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .report-content {
+      padding: 1.8rem;
+      max-height: 70vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    /* Structured insight styling */
+    .insight-module {
+      margin-bottom: 1.6rem;
+    }
+    .stock-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .stock-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #bdd3ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .stock-price {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #f3deaa;
+      letter-spacing: -0.5px;
+    }
+    .decision-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 60px;
+      padding: 0.3rem 1rem;
+      margin: 0.8rem 0;
+      width: fit-content;
+    }
+    .badge {
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+    }
+    .badge-hold { background: #d97706; color: #0c0a02; }
+    .badge-buy { background: #10b981; color: #0c1a12; }
+    .badge-sell { background: #ef4444; color: #1a0c0c; }
+    .metric-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .metric-card {
+      background: #111827;
+      border-radius: 1.2rem;
+      padding: 0.8rem 1.2rem;
+      flex: 1;
+      min-width: 130px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .metric-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #7f8ea3;
+      letter-spacing: 0.5px;
+    }
+    .metric-value {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 0.2rem;
+      color: #e0e9ff;
+    }
+    .section-title-sm {
+      font-weight: 700;
+      margin: 1rem 0 0.6rem 0;
+      color: #c9a84c;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .risk-opp-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    .risk-opp-list li {
+      margin-bottom: 0.5rem;
+      padding-left: 1.2rem;
+      position: relative;
+      font-size: 0.9rem;
+    }
+    .risk-opp-list li::before {
+      content: "•";
+      color: #c9a84c;
+      font-weight: bold;
+      position: absolute;
+      left: 0;
+    }
+    .news-item {
+      background: #0f1422;
+      border-radius: 1rem;
+      padding: 0.7rem 1rem;
+      margin-bottom: 0.7rem;
+      transition: 0.1s;
+    }
+    .news-item a {
+      color: #bdd3ff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+    .news-item a:hover {
+      color: #c9a84c;
+      text-decoration: underline;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #5c6f8c;
+      margin-top: 1.5rem;
+    }
+    .loading-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 2rem;
+      color: #c9a84c;
+    }
+  </style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="nav-bar">
+  <div class="nav-inner">
+    <span class="nav-logo">FinWise</span>
+    <a href="/" class="back-link" onclick="handleHomeNav(event)">← Back to Home</a>
+  </div>
+</div>
+
+<main class="wrapper">
+  <div class="stock-dashboard">
+    <div class="hero-panel">
+      <h1>📈 Stock Intelligence & AI Analysis</h1>
+      <div class="hero-sub">Fundamental insights · Technical signals · Sentiment & news fusion</div>
+    </div>
+
+    <!-- Input form (consistent with existing but dark themed) -->
+    <div class="form-card">
+      <div class="input-row">
+        <div class="input-group">
+          <label>Asset Type</label>
+          <select id="assetType">
+            <option value="stock">📈 Indian Stock (Equity)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Stock Name</label>
+          <input type="text" id="assetName" placeholder="e.g., TCS, RELIANCE, INFY">
+        </div>
+        <div class="input-group">
+          <label>Sector</label>
+          <input type="text" id="sector" placeholder="e.g., Technology, Pharma">
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Risk Profile</label>
+          <div class="radio-group" id="riskGroup">
+            <label><input type="radio" name="risk" value="high"> 🔥 High</label>
+            <label><input type="radio" name="risk" value="medium"> 🌗 Medium</label>
+            <label><input type="radio" name="risk" value="low" checked> 🛡️ Low</label>
+          </div>
+        </div>
+      </div>
+      <button id="submitBtn" class="submit-btn">✨ Generate AI Analysis ✨</button>
+    </div>
+
+    <!-- AI analysis report container -->
+    <div id="aiReportContainer" class="ai-report" style="display: none;">
+      <div class="report-header">
+        <span>🤖 AI MARKET INTELLIGENCE</span>
+        <span style="font-size: 0.7rem; color:#5f7d8c;">Powered by real-time synthesis</span>
+      </div>
+      <div class="report-content" id="reportContent">
+        <!-- dynamic structured analysis injected -->
+      </div>
+    </div>
+    <div id="initialMessage" class="footer-note" style="margin-top: 1.5rem; color:#7b8ba3;">
+      ⚡ Click “Generate AI Analysis” to receive a deep-dive report on your selected stock — including technicals, risk factors, opportunities and curated news.
+    </div>
+  </div>
+</main>
+
+<script>
+  (function() {
+    // DOM elements
+    const assetTypeSelect = document.getElementById('assetType');
+    const assetNameInput = document.getElementById('assetName');
+    const sectorInput = document.getElementById('sector');
+    const riskRadios = document.querySelectorAll('input[name="risk"]');
+    const submitBtn = document.getElementById('submitBtn');
+    const aiContainer = document.getElementById('aiReportContainer');
+    const reportContentDiv = document.getElementById('reportContent');
+    const initialMsgDiv = document.getElementById('initialMessage');
+
+    function getSelectedRisk() {
+      for (let radio of riskRadios) if (radio.checked) return radio.value;
+      return 'low';
+    }
+
+    // Escape utility
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    // RENDER FUNCTION that matches the exact JSON structure provided (TCS example)
+    function renderStructuredStockReport(data) {
+      if (!data || typeof data !== 'object') {
+        return `<div style="color:#f07a6a;">⚠️ Incomplete AI response. Please try again.</div>`;
+      }
+      
+      const stock = data.stock || 'N/A';
+      const priceRaw = data.price;
+      let priceDisplay = priceRaw ? (typeof priceRaw === 'number' ? `₹${priceRaw.toFixed(2)}` : `₹${priceRaw}`) : 'N/A';
+      const decision = data.decision || 'Hold';
+      const confidence = data.confidence || 'Medium';
+      const summary = data.summary || 'AI generated analysis based on technicals, fundamentals and market sentiment.';
+      
+      // Signals mapping
+      const signals = data.signals || {};
+      const technical = signals.technical || {};
+      let rsiValue = 'Neutral';
+      let rsiNum = '';
+      if (technical.RSI && Array.isArray(technical.RSI) && technical.RSI.length >= 2) {
+        rsiValue = technical.RSI[0];
+        rsiNum = `(${Number(technical.RSI[1]).toFixed(2)})`;
+      } else if (technical.RSI) rsiValue = technical.RSI;
+      
+      let trendValue = 'Sideways';
+      if (technical.Trend && Array.isArray(technical.Trend) && technical.Trend.length >= 1) trendValue = technical.Trend[0];
+      else if (technical.Trend) trendValue = technical.Trend;
+      
+      const macd = technical.MACD || 'Not specified';
+      
+      // Insights
+      const insights = data.insights || {};
+      const sentiment = insights.sentiment || 'Neutral';
+      const risks = Array.isArray(insights.risks) ? insights.risks : (insights.risks ? [insights.risks] : []);
+      const opportunities = Array.isArray(insights.opportunities) ? insights.opportunities : (insights.opportunities ? [insights.opportunities] : []);
+      const sectorImpact = insights.sector_impact || 'Neutral sector outlook';
+      const keyEvents = Array.isArray(insights.key_events) ? insights.key_events : [];
+      
+      // News
+      const newsArticles = Array.isArray(data.news) ? data.news : [];
+      
+      // Decision badge color
+      let decisionClass = 'badge-hold';
+      if (decision.toLowerCase() === 'buy') decisionClass = 'badge-buy';
+      else if (decision.toLowerCase() === 'sell') decisionClass = 'badge-sell';
+      
+      // Sentiment indicator
+      let sentimentTag = '';
+      if (sentiment.toLowerCase().includes('positive')) sentimentTag = '<span class="badge" style="background:#1e6f3f; color:white;">Bullish Sentiment</span>';
+      else if (sentiment.toLowerCase().includes('negative')) sentimentTag = '<span class="badge" style="background:#b91c1c; color:white;">Bearish Sentiment</span>';
+      else sentimentTag = '<span class="badge" style="background:#5f6c84; color:white;">Neutral Sentiment</span>';
+      
+      let html = `
+        <div class="insight-module">
+          <div class="stock-title">
+            <div class="stock-name">${escapeHtml(stock)}</div>
+            <div class="stock-price">${escapeHtml(priceDisplay)}</div>
+          </div>
+          <div class="decision-badge">
+            <span class="badge ${decisionClass}">${escapeHtml(decision.toUpperCase())}</span>
+            <span style="font-size:0.8rem;">· Confidence: ${escapeHtml(confidence)}</span>
+            ${sentimentTag}
+          </div>
+          <div style="background:#111827; border-radius:1rem; padding:0.8rem 1rem; margin: 0.8rem 0;">
+            <span style="font-weight:600;">📌 Strategy Note</span>
+            <p style="margin-top:6px; line-height:1.45;">${escapeHtml(summary || 'Based on technical indicators and market context, AI recommends a strategic stance aligned with your risk profile.')}</p>
+          </div>
+        </div>
+        
+        <div class="insight-module">
+          <div class="section-title-sm">📊 TECHNICAL INDICATORS</div>
+          <div class="metric-grid">
+            <div class="metric-card"><div class="metric-label">RSI (14)</div><div class="metric-value">${escapeHtml(rsiValue)} ${escapeHtml(rsiNum)}</div></div>
+            <div class="metric-card"><div class="metric-label">Trend</div><div class="metric-value">${escapeHtml(trendValue)}</div></div>
+            ${macd !== 'Not specified' ? `<div class="metric-card"><div class="metric-label">MACD</div><div class="metric-value">${escapeHtml(macd)}</div></div>` : ''}
+          </div>
+        </div>
+        
+        <div class="insight-module">
+          <div class="section-title-sm">⚠️ RISK & OPPORTUNITY LANDSCAPE</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex:1; background:#111827; border-radius:1rem; padding:0.8rem;">
+              <div style="color:#f07a6a; font-weight:600;">Risks</div>
+              <ul class="risk-opp-list">
+      `;
+      
+      if (risks && risks.length) {
+        risks.forEach(r => {
+          let riskText = '';
+          if (typeof r === 'string') {
+            riskText = r;
+          } else if (typeof r === 'object' && r !== null) {
+            // Extract description if it's an object
+            riskText = r.description || r.message || r.text || JSON.stringify(r);
+          } else {
+            riskText = String(r);
+          }
+          html += `<li>${escapeHtml(riskText)}</li>`;
+        });
+      } else {
+        html += `<li>No prominent risks identified.</li>`;
+      }
+      
+      html += `</ul></div><div style="flex:1; background:#111827; border-radius:1rem; padding:0.8rem;"><div style="color:#3ecfb2; font-weight:600;">Opportunities</div><ul class="risk-opp-list">`;
+      
+      // FIXED: Handle both string and object opportunities
+      if (opportunities && opportunities.length) {
+        opportunities.forEach(o => {
+          let oppText = '';
+          if (typeof o === 'string') {
+            oppText = o;
+          } else if (typeof o === 'object' && o !== null) {
+            oppText = o.description || o.message || o.text || JSON.stringify(o);
+          } else {
+            oppText = String(o);
+          }
+          html += `<li>${escapeHtml(oppText)}</li>`;
+        });
+      } else {
+        html += `<li>Potential upside from sector dynamics.</li>`;
+      }
+      
+      html += `</ul></div></div>`;
+      
+      html += `</ul></div></div><div style="margin-top: 12px; background:#0f1422; border-radius:1rem; padding:0.6rem 1rem;"><span style="font-weight:500;">🌍 Sector Impact:</span> ${escapeHtml(sectorImpact)}</div>`;
+      
+      // Key events if present - FIXED for objects
+      if (keyEvents && keyEvents.length) {
+        html += `<div style="margin-top: 1rem;"><div class="section-title-sm">📅 KEY EVENTS & CATALYSTS</div><ul class="risk-opp-list">`;
+        keyEvents.forEach(ev => {
+          let eventStr = '';
+          if (typeof ev === 'string') {
+            eventStr = ev;
+          } else if (typeof ev === 'object' && ev !== null) {
+            eventStr = ev.event || ev.title || ev.description || ev.message || JSON.stringify(ev);
+          } else {
+            eventStr = String(ev);
+          }
+          html += `<li>${escapeHtml(eventStr)}</li>`;
+        });
+        html += `</ul></div>`;
+      }
+      
+      html += `</div>`;
+      
+      // News Section (professional cards)
+      if (newsArticles.length) {
+        html += `<div class="insight-module"><div class="section-title-sm">📰 MARKET INTELLIGENCE & NEWS</div>`;
+        newsArticles.forEach(article => {
+          const title = article.title || 'Market update';
+          const link = article.link || '#';
+          const source = article.source || '';
+          const date = article.date || '';
+          html += `
+            <div class="news-item">
+              <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">📌 ${escapeHtml(title)}</a>
+              <div style="font-size:0.7rem; color:#7b8ba3; margin-top:4px;">${escapeHtml(source)} ${date ? '· ' + escapeHtml(date) : ''}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="insight-module"><div class="section-title-sm">📰 NEWS SNAPSHOT</div><div style="padding:0.8rem; background:#0f1422; border-radius:1rem;">No recent news headlines captured. Check external sources.</div></div>`;
+      }
+      
+      // risk alignment based on user profile (dynamic)
+      const riskProfile = getSelectedRisk();
+      html += `<div class="insight-module" style="margin-top:1rem; background: rgba(201,168,76,0.08); border-radius:1rem; padding:0.8rem; border-left:3px solid #c9a84c;">
+        <span style="font-weight:600;">⚙️ Portfolio Alignment</span>
+        <div style="font-size:0.85rem; margin-top:6px;">Based on your <strong>${riskProfile.toUpperCase()}</strong> risk profile, the AI recommends a <strong>${decision}</strong> stance with ${confidence.toLowerCase()} conviction. ${riskProfile === 'low' ? 'Focus on capital preservation and gradual exposure.' : (riskProfile === 'high' ? 'Opportunistic positioning aligned with growth triggers.' : 'Balanced allocation recommended.')}</div>
+      </div>`;
+      
+      return html;
+    }
+    
+    // API call to n8n webhook (localhost:5678/webhook/market-analysis)
+    async function fetchMarketAnalysis(assetType, assetName, sector, risk) {
+      const payload = {
+        asset_type: assetType,
+        asset_name: assetName,
+        sector: sector,
+        risk: risk,
+        timestamp: new Date().toISOString()
+      };
+      
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+      
+      try {
+        const response = await fetch('http://localhost:5678/webhook/market-analysis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('Webhook response:', data);
+        
+        // data format: array with object containing stock fields exactly matching the given JSON
+        let analysisObj = null;
+        if (Array.isArray(data) && data.length > 0 && data[0].stock) {
+          analysisObj = data[0];
+        } else if (data && data.stock) {
+          analysisObj = data;
+        } else if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object') {
+          analysisObj = data[0];
+        } else {
+          analysisObj = data;
+        }
+        
+        if (!analysisObj || !analysisObj.stock) {
+          throw new Error('Invalid response structure from AI engine');
+        }
+        
+        const renderedHtml = renderStructuredStockReport(analysisObj);
+        reportContentDiv.innerHTML = renderedHtml;
+        aiContainer.style.display = 'block';
+        if (initialMsgDiv) initialMsgDiv.style.display = 'none';
+        aiContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        console.error('Fetch error:', err);
+        let errorMsg = '⚠️ Could not connect to AI market engine. Ensure n8n webhook is running on localhost:5678.';
+        if (err.name === 'AbortError') errorMsg = '⏱️ Request timeout: AI service took too long.';
+        reportContentDiv.innerHTML = `<div style="background:#2a1a1a; padding:1rem; border-radius:1rem; color:#f07a6a;">${errorMsg}<br><small>Please verify webhook endpoint /webhook/market-analysis is active.</small></div>`;
+        aiContainer.style.display = 'block';
+      }
+    }
+    
+    // Submit handler
+    async function onSubmit() {
+      const assetType = assetTypeSelect.value;
+      let assetName = assetNameInput.value.trim();
+      if (!assetName) assetName = 'TCS';
+      let sector = sectorInput.value.trim();
+      if (!sector) sector = 'General';
+      const risk = getSelectedRisk();
+      
+      // Show loading state
+      aiContainer.style.display = 'block';
+      reportContentDiv.innerHTML = `<div class="loading-placeholder"><span>⏳</span> AI is analyzing technicals, sentiment, and news flow ...</div>`;
+      if (initialMsgDiv) initialMsgDiv.style.display = 'none';
+      
+      await fetchMarketAnalysis(assetType, assetName, sector, risk);
+    }
+    
+    submitBtn.addEventListener('click', onSubmit);
+    
+    // Home navigation (consistent with home page)
+    window.handleHomeNav = function(e) {
+      e.preventDefault();
+      window.location.href = '/';
+    };
+    
+    // Optional: Prefill a demo state? Just show message ready
+  })();
+</script>
+</body>
+</html>

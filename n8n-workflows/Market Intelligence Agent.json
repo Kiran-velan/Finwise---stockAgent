@@ -1,0 +1,336 @@
+{
+  "name": "Market Intelligence Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8000/analyze",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ticker",
+              "value": "={{$json.asset_name + \".NS\"}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        304
+      ],
+      "id": "5a3ca80f-7e69-4ea9-b2bd-49d4b466192a",
+      "name": "Technical_S"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "market-analysis",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        304
+      ],
+      "id": "305c5a40-ef68-4da3-bd4f-928cdb4917e3",
+      "name": "UI_Webhook",
+      "webhookId": "f14d0606-ecbc-4e2a-a4f9-f056845df3a2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6b526bc2-d38d-48b0-a938-8687ce814395",
+              "name": "asset_type",
+              "value": "={{ $json.body.asset_type }}",
+              "type": "string"
+            },
+            {
+              "id": "fb9e5349-1514-4fe1-bc34-6d18d35b2df3",
+              "name": "asset_name",
+              "value": "={{ $json.body.asset_name }}",
+              "type": "string"
+            },
+            {
+              "id": "d4c458b0-b63b-4257-be1d-8cfb0fce0027",
+              "name": "sector",
+              "value": "={{ $json.body.sector }}",
+              "type": "string"
+            },
+            {
+              "id": "192c326a-165c-4010-8c05-21590210dd89",
+              "name": "risk",
+              "value": "={{ $json.body.risk }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        304
+      ],
+      "id": "c1866caa-5bda-491a-9e51-c434b7fcf7fa",
+      "name": "Input_Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10e19edb-4c92-487e-bebc-d48422fc3549",
+              "name": "prompt_text",
+              "value": "=You are a financial market intelligence analyst.\n\nAnalyze the following data for an Indian stock:\n\nStock: {{ $('Input_Fields').item.json.asset_name }}\nUser preferred risk profile: {{ $('Input_Fields').item.json.risk }}\n\nTechnical Signals:\n{{ JSON.stringify($('Technical_S').item.json.signals) }}\n\nCompany News:\n{{ JSON.stringify($json.company_news) }}\n\nSector News:\n{{ JSON.stringify($json.sector_news) }}\n\nFuture Outlook:\n{{ JSON.stringify($json.outlook) }}\n\n---\n\nTasks:\n\n1. Determine overall sentiment (Positive / Negative / Neutral)\n2. Identify key events affecting the company\n3. Identify risks (short-term + long-term)\n4. Identify opportunities (growth, sector trends)\n5. Evaluate how sector outlook impacts the stock\n6. Combine technical signals + news insights\n7. Give the clear reasoning and the supporting evidence to refer.\n\n---\n\nOutput strictly in JSON format:\n\n{\n\"output\": {\n  \"sentiment\": \"\",\n  \"key_events\": [],\n  \"risks\": [],\n  \"opportunities\": [],\n  \"sector_impact\": \"\",\n  \"final_decision\": \"Buy / Hold / Sell\",\n  \"confidence\": \"High / Medium / Low\",\n  \"reasoning\": \"\"\n }\n}\n\nRules:\n\n* Be concise but insightful\n* Prefer facts over speculation\n* If conflicting signals exist, explain clearly\n* Base decision on BOTH technicals and news\n* If technical signals and news conflict, prioritize risk management.\n* Return ONLY valid JSON matching the schema. No markdown, no explanation.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        304
+      ],
+      "id": "2d5af625-24e2-4d2b-ad3f-861cf23dcf42",
+      "name": "Final_Prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt_text }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1264,
+        304
+      ],
+      "id": "33cb194d-8a1b-4f3d-a178-f0c1a220cf44",
+      "name": "Final_Response",
+      "alwaysOutputData": true,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"stock\": \"{{ $('Input_Fields').item.json.asset_name }}\",\n  \"price\": \"{{ $('Technical_S').item.json.price }}\",\n\n  \"decision\": \"{{ $json.output.final_decision }}\",\n  \"confidence\": \"{{ $json.output.confidence }}\",\n\n  \"summary\": \"{{ $json.output.reasoning }}\",\n\n  \"signals\": {\n    \"technical\": {{ $('Technical_S').item.json.signals }}\n  },\n\n  \"insights\": {\n    \"sentiment\": \"{{ $json.output.sentiment }}\",\n    \"risks\": {{ $json.output.risks }},\n    \"opportunities\": {{ $json.output.opportunities }},\n    \"sector_impact\": \"{{ $json.output.sector_impact }}\",\n    \"key_events\": {{ $json.output.key_events }}\n  },\n\n  \"news\": {{ $('News').item.json.company_news }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        304
+      ],
+      "id": "410b2a6c-c00d-4aec-bafb-ff0ace4c3239",
+      "name": "Output",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        304
+      ],
+      "id": "9eff97bd-2aa0-4ef2-9f53-0008dd3e7cbf",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8000/analysis/news",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "ticker",
+              "value": "={{ $('Input_Fields').item.json.asset_name }}"
+            },
+            {
+              "name": "sector",
+              "value": "={{ $('Input_Fields').item.json.sector }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        752,
+        304
+      ],
+      "id": "5afdd3f5-9838-4f9f-ba7a-e78555263be5",
+      "name": "News"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"sentiment\": \"string\",\n  \"key_events\": [\"string\"],\n  \"risks\": [\"string\"],\n  \"opportunities\": [\"string\"],\n  \"sector_impact\": \"string\",\n  \"final_decision\": \"string\",\n  \"confidence\": \"string\",\n  \"reasoning\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1408,
+        496
+      ],
+      "id": "ecd9dec0-17c2-4ad1-a581-4a2f6ac17fde",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        512
+      ],
+      "id": "e63559c1-b75b-4c80-acca-39460d2a8f23",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "3V5roPxDtcMwg9lY",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "UI_Webhook": {
+      "main": [
+        [
+          {
+            "node": "Input_Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input_Fields": {
+      "main": [
+        [
+          {
+            "node": "Technical_S",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technical_S": {
+      "main": [
+        [
+          {
+            "node": "News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final_Prompt": {
+      "main": [
+        [
+          {
+            "node": "Final_Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final_Response": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News": {
+      "main": [
+        [
+          {
+            "node": "Final_Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Final_Response",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Final_Response",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "10dcc9a9-2292-446d-8bae-bedb2d72bd0a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9e13a6040f5d9ebfb99fd5186c1fdc0f89316622707302b82cd9f3b0dfc33a16"
+  },
+  "id": "n7HIhkHqJunfbA2V",
+  "tags": []
+}
